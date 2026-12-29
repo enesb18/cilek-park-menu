@@ -2,6 +2,7 @@ export type Category = {
   id: string;
   name: string;
   sort_order: number | null;
+  image_url: string | null;
 };
 
 export type Product = {
@@ -20,6 +21,7 @@ type CategoryRow = {
   id: string;
   name: string;
   sort_order?: number | null;
+  image_url?: string | null;
 };
 
 type ProductRow = {
@@ -39,6 +41,7 @@ export function mapCategory(row: CategoryRow): Category {
     id: row.id,
     name: row.name,
     sort_order: row.sort_order ?? null,
+    image_url: row.image_url ?? null,
   };
 }
 

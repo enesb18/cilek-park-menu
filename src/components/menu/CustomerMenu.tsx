@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { formatPrice, type Category, type Product } from "@/lib/menu";
 
 type CustomerMenuProps = {
@@ -10,15 +10,19 @@ type CustomerMenuProps = {
   error: string | null;
 };
 
+type MenuView = "categories" | "list";
+
 export function CustomerMenu({
   configured,
   categories,
   products,
   error,
 }: CustomerMenuProps) {
+  const [view, setView] = useState<MenuView>("categories");
   const [activeCategoryId, setActiveCategoryId] = useState(
     categories[0]?.id ?? "",
   );
+  const pendingScrollIdRef = useRef<string | null>(null);
 
   const productsByCategory = useMemo(() => {
     const grouped = new Map<string, Product[]>();
@@ -35,7 +39,7 @@ export function CustomerMenu({
   }, [categories, products]);
 
   useEffect(() => {
-    if (categories.length === 0) {
+    if (view !== "list" || categories.length === 0) {
       return;
     }
 
@@ -69,7 +73,35 @@ export function CustomerMenu({
     }
 
     return () => observer.disconnect();
-  }, [categories]);
+  }, [categories, view]);
+
+  useEffect(() => {
+    if (view !== "list" || !pendingScrollIdRef.current) {
+      return;
+    }
+
+    const categoryId = pendingScrollIdRef.current;
+    pendingScrollIdRef.current = null;
+
+    const frame = window.requestAnimationFrame(() => {
+      document
+        .getElementById(`category-${categoryId}`)
+        ?.scrollIntoView({ behavior: "instant", block: "start" });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [view]);
+
+  function openCategory(categoryId: string) {
+    pendingScrollIdRef.current = categoryId;
+    setActiveCategoryId(categoryId);
+    setView("list");
+  }
+
+  function backToCategories() {
+    setView("categories");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
 
   function scrollToCategory(categoryId: string) {
     setActiveCategoryId(categoryId);
@@ -103,12 +135,40 @@ export function CustomerMenu({
     );
   }
 
+  if (view === "categories") {
+    return (
+      <div className="mx-auto w-full max-w-xl px-4 pb-10 sm:max-w-2xl">
+        <p className="mb-4 text-center text-[11px] font-medium tracking-[0.28em] text-[#C58C7E]">
+          KATEGORİLER
+        </p>
+        <div className="grid grid-cols-2 gap-3 sm:gap-4">
+          {categories.map((category) => (
+            <CategoryCard
+              key={category.id}
+              category={category}
+              onSelect={() => openCategory(category.id)}
+            />
+          ))}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="mx-auto w-full max-w-lg">
       <nav
         aria-label="Kategoriler"
         className="sticky top-0 z-20 border-b border-[#C58C7E]/40 bg-[#FAF5F0]/95 backdrop-blur"
       >
+        <div className="flex items-center gap-2 px-4 pt-3">
+          <button
+            type="button"
+            onClick={backToCategories}
+            className="shrink-0 rounded-full border border-[#C58C7E]/50 bg-white px-3 py-1.5 font-[family-name:var(--font-plus-jakarta)] text-xs font-medium text-[#4A2E25] transition hover:bg-[#FAF5F0]"
+          >
+            ← Kategoriler
+          </button>
+        </div>
         <div className="flex gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {categories.map((category) => {
             const isActive = category.id === activeCategoryId;
@@ -141,7 +201,7 @@ export function CustomerMenu({
             <section
               key={category.id}
               id={`category-${category.id}`}
-              className="scroll-mt-16 pt-6"
+              className="scroll-mt-28 pt-6"
             >
               <h2 className="font-[family-name:var(--font-playfair)] text-2xl text-[#4A2E25]">
                 {category.name}
@@ -160,6 +220,46 @@ export function CustomerMenu({
         })}
       </div>
     </div>
+  );
+}
+
+function CategoryCard({
+  category,
+  onSelect,
+}: {
+  category: Category;
+  onSelect: () => void;
+}) {
+  const imageUrl = category.image_url?.trim() || null;
+  const initial = category.name.trim().charAt(0).toLocaleUpperCase("tr-TR") || "•";
+
+  return (
+    <button
+      type="button"
+      onClick={onSelect}
+      className="group relative aspect-square overflow-hidden rounded-2xl text-left shadow-[0_8px_24px_rgba(74,46,37,0.08)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(74,46,37,0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C94A4A]"
+    >
+      {imageUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={imageUrl}
+          alt=""
+          className="absolute inset-0 h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+        />
+      ) : (
+        <div className="absolute inset-0 bg-[linear-gradient(145deg,#F6EBE3_0%,#E4C4B4_42%,#8A5346_78%,#4A2E25_100%)]">
+          <span className="absolute inset-0 flex items-center justify-center font-[family-name:var(--font-playfair)] text-5xl text-[#FAF5F0]/90">
+            {initial}
+          </span>
+        </div>
+      )}
+
+      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#4A2E25]/90 via-[#4A2E25]/45 to-transparent px-3 pt-10 pb-3">
+        <span className="block font-[family-name:var(--font-playfair)] text-base leading-snug text-[#FAF5F0] sm:text-lg">
+          {category.name}
+        </span>
+      </div>
+    </button>
   );
 }
 
