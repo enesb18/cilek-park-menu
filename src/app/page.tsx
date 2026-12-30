@@ -147,11 +147,11 @@ export default function Home() {
           className="mx-auto h-28 w-28 rounded-full object-cover"
           priority
         />
-        <h1 className="mt-4 font-[family-name:var(--font-playfair)] text-3xl tracking-tight">
+        <h1 className="mt-4 font-[family-name:var(--font-fraunces)] text-3xl font-semibold tracking-tight">
           Çilek Park Cafe
         </h1>
         <p className="mt-1 text-sm tracking-[0.18em] text-[#C58C7E]">
-          Kahve • Tatlı • Keyif
+          Lezzet • Kahve • Keyif
         </p>
       </header>
 
