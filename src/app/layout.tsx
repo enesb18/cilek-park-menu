@@ -17,7 +17,7 @@ const plusJakarta = Plus_Jakarta_Sans({
 
 export const metadata: Metadata = {
   title: "Çilek Park Cafe",
-  description: "Kahve • Tatlı • Keyif",
+  description: "Lezzet • Kahve • Keyif",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
