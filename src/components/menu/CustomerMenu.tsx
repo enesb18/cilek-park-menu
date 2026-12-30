@@ -226,7 +226,7 @@ export function CustomerMenu({
                 }}
                 type="button"
                 onClick={() => scrollToCategory(category.id)}
-                className={`shrink-0 rounded-full px-3.5 py-1.5 font-[family-name:var(--font-fraunces)] text-sm font-medium transition ${
+                className={`shrink-0 rounded-full px-3.5 py-1.5 font-[family-name:var(--font-plus-jakarta)] text-sm font-medium transition ${
                   isActive
                     ? "bg-[#C94A4A] text-white"
                     : "border border-[#C58C7E]/50 bg-white text-[#4A2E25]"
@@ -252,7 +252,7 @@ export function CustomerMenu({
               id={`category-${category.id}`}
               className="scroll-mt-28 pt-6"
             >
-              <h2 className="font-[family-name:var(--font-fraunces)] text-2xl font-semibold text-[#4A2E25]">
+              <h2 className="font-[family-name:var(--font-plus-jakarta)] text-2xl font-medium text-[#4A2E25]">
                 {category.name}
               </h2>
               <div className="mt-3 overflow-hidden rounded-3xl border border-[#C58C7E]/35 bg-white">
@@ -312,7 +312,7 @@ function CategoryCard({
         />
       ) : (
         <div className="absolute inset-0 bg-[linear-gradient(145deg,#F6EBE3_0%,#E4C4B4_42%,#8A5346_78%,#4A2E25_100%)]">
-          <span className="absolute inset-0 flex items-center justify-center font-[family-name:var(--font-fraunces)] text-5xl font-medium text-[#FAF5F0]/90">
+          <span className="absolute inset-0 flex items-center justify-center font-[family-name:var(--font-plus-jakarta)] text-5xl font-medium text-[#FAF5F0]/90">
             {initial}
           </span>
         </div>
@@ -326,7 +326,7 @@ function CategoryCard({
         }`}
       >
         <span
-          className={`block font-[family-name:var(--font-fraunces)] text-base leading-snug font-semibold sm:text-lg ${
+          className={`block font-[family-name:var(--font-plus-jakarta)] text-base leading-snug font-medium sm:text-lg ${
             localImage
               ? "text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]"
               : "text-[#FAF5F0]"
