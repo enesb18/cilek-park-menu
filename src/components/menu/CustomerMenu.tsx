@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { formatPrice, type Category, type Product } from "@/lib/menu";
 
@@ -11,6 +12,31 @@ type CustomerMenuProps = {
 };
 
 type MenuView = "categories" | "list";
+
+// Anahtarlar normalize edilmiş kategori adlarıdır (bkz. normalizeCategoryName).
+const CATEGORY_IMAGES = new Map<string, string>([
+  ["sicak icecekler", "/categories/sicak-icecekler.jpeg"],
+  ["soguk icecekler", "/categories/soguk-icecekler.jpeg"],
+  ["soguk kahveler", "/categories/soguk-kahveler.jpeg"],
+  ["tatlilar", "/categories/tatlilar.jpeg"],
+  ["yemekler", "/categories/yemekler.jpeg"],
+  ["kahvaltilar", "/categories/kahvaltilar.jpeg"],
+  ["kahvalti", "/categories/kahvaltilar.jpeg"],
+]);
+
+function normalizeCategoryName(name: string): string {
+  return name
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/ı/g, "i")
+    .replace(/[\s_-]+/g, " ")
+    .trim();
+}
+
+function getCategoryImage(name: string): string | null {
+  return CATEGORY_IMAGES.get(normalizeCategoryName(name)) ?? null;
+}
 
 export function CustomerMenu({
   configured,
@@ -230,6 +256,7 @@ function CategoryCard({
   category: Category;
   onSelect: () => void;
 }) {
+  const localImage = getCategoryImage(category.name);
   const imageUrl = category.image_url?.trim() || null;
   const initial = category.name.trim().charAt(0).toLocaleUpperCase("tr-TR") || "•";
 
@@ -239,7 +266,21 @@ function CategoryCard({
       onClick={onSelect}
       className="group relative aspect-square overflow-hidden rounded-2xl text-left shadow-[0_8px_24px_rgba(74,46,37,0.08)] transition hover:-translate-y-0.5 hover:shadow-[0_12px_28px_rgba(74,46,37,0.12)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C94A4A]"
     >
-      {imageUrl ? (
+      {localImage ? (
+        <>
+          <Image
+            src={localImage}
+            alt=""
+            fill
+            sizes="(min-width: 640px) 560px, 90vw"
+            className="object-cover transition duration-300 group-hover:scale-[1.03]"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-linear-to-t from-black/85 via-black/30 via-45% to-transparent to-75%"
+          />
+        </>
+      ) : imageUrl ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
           src={imageUrl}
@@ -254,8 +295,20 @@ function CategoryCard({
         </div>
       )}
 
-      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#4A2E25]/90 via-[#4A2E25]/45 to-transparent px-3 pt-10 pb-3">
-        <span className="block font-[family-name:var(--font-playfair)] text-base leading-snug text-[#FAF5F0] sm:text-lg">
+      <div
+        className={`absolute inset-x-0 bottom-0 px-3 pt-10 pb-3 ${
+          localImage
+            ? ""
+            : "bg-gradient-to-t from-[#4A2E25]/90 via-[#4A2E25]/45 to-transparent"
+        }`}
+      >
+        <span
+          className={`block font-[family-name:var(--font-playfair)] text-base leading-snug sm:text-lg ${
+            localImage
+              ? "text-white [text-shadow:0_1px_3px_rgba(0,0,0,0.5)]"
+              : "text-[#FAF5F0]"
+          }`}
+        >
           {category.name}
         </span>
       </div>
