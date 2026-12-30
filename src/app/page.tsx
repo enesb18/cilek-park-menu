@@ -142,12 +142,12 @@ export default function Home() {
         <Image
           src="/logo.png"
           alt="Çilek Park Cafe"
-          width={128}
-          height={128}
-          className="mx-auto h-28 w-28 rounded-full object-cover"
-          priority
+          width={164}
+          height={164}
+          className="mx-auto h-36 w-36 rounded-full object-contain"
+          preload
         />
-        <h1 className="mt-4 font-[family-name:var(--font-plus-jakarta)] text-3xl font-medium tracking-tight">
+        <h1 className="mt-5 font-[family-name:var(--font-plus-jakarta)] text-3xl font-medium tracking-tight">
           Çilek Park Cafe
         </h1>
         <p className="mt-1 text-sm tracking-[0.18em] text-[#C58C7E]">
