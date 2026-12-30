@@ -49,6 +49,8 @@ export function CustomerMenu({
     categories[0]?.id ?? "",
   );
   const pendingScrollIdRef = useRef<string | null>(null);
+  const tabBarRef = useRef<HTMLDivElement | null>(null);
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const productsByCategory = useMemo(() => {
     const grouped = new Map<string, Product[]>();
@@ -117,6 +119,21 @@ export function CustomerMenu({
 
     return () => window.cancelAnimationFrame(frame);
   }, [view]);
+
+  useEffect(() => {
+    if (view !== "list") {
+      return;
+    }
+
+    const container = tabBarRef.current;
+    const btn = tabRefs.current[activeCategoryId];
+    if (!container || !btn || container.scrollWidth <= container.clientWidth) {
+      return;
+    }
+
+    const targetLeft = btn.offsetLeft - (container.clientWidth - btn.clientWidth) / 2;
+    container.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+  }, [activeCategoryId, view]);
 
   function openCategory(categoryId: string) {
     pendingScrollIdRef.current = categoryId;
@@ -195,12 +212,18 @@ export function CustomerMenu({
             ← Kategoriler
           </button>
         </div>
-        <div className="flex gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <div
+          ref={tabBarRef}
+          className="relative flex touch-pan-x gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
           {categories.map((category) => {
             const isActive = category.id === activeCategoryId;
             return (
               <button
                 key={category.id}
+                ref={(el) => {
+                  tabRefs.current[category.id] = el;
+                }}
                 type="button"
                 onClick={() => scrollToCategory(category.id)}
                 className={`shrink-0 rounded-full px-3.5 py-1.5 font-[family-name:var(--font-playfair)] text-sm transition ${
